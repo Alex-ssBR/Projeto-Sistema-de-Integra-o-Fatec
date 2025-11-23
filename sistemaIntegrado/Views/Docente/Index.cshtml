@@ -1,0 +1,186 @@
+﻿@model List<sistemaIntegrado.Models.Aluno.Aluno>
+
+@{
+    ViewData["Title"] = "Painel do Docente";
+}
+
+<div class="docente-container">
+    <div class="docente-header">
+        <h2>Painel do Docente</h2>
+        <a href="/Login/Logout" class="btn-logout">Sair</a>
+    </div>
+
+    <div class="form-section">
+        <h3>Adicionar Novo Aluno</h3>
+        <form method="post" asp-action="Adicionar">
+            <div class="form-row">
+                <input type="text" name="Nome" placeholder="Nome do aluno" required />
+                <input type="text" name="Turma" placeholder="Turma" required />
+            </div>
+            <div class="form-row">
+                <input type="number" step="0.1" name="Nota" placeholder="Nota" required />
+                <input type="text" name="Observacao" placeholder="Observação" />
+            </div>
+            <div class="form-row">
+                <input type="text" name="RA" placeholder="RA do aluno" required /> <!-- NOVO CAMPO RA -->
+                <input type="text" name="CPF" placeholder="CPF do aluno" required /> <!-- NOVO CAMPO CPF -->
+            </div>
+            <button type="submit" class="btn-add">Adicionar Aluno</button>
+        </form>
+    </div>
+
+    <div class="filter-section">
+        <h3>Filtrar Alunos</h3>
+        <form method="get" asp-action="Index">
+            <input type="text" name="filtroNome" placeholder="Filtrar por Nome" value="@ViewBag.FiltroNome" />
+            <input type="text" name="filtroTurma" placeholder="Filtrar por Turma" value="@ViewBag.FiltroTurma" />
+            <button type="submit" class="btn-filter">Filtrar</button>
+            @if (!string.IsNullOrEmpty(ViewBag.FiltroTurma) || !string.IsNullOrEmpty(ViewBag.FiltroNome))
+            {
+                <a asp-action="Index" class="btn-clear-filter">Limpar Filtro</a>
+            }
+        </form>
+    </div>
+
+    <div class="table-section">
+        <h3>Alunos Cadastrados</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nome</th>
+                    <th>Turma</th>
+                    <th>Nota</th>
+                    <th>Observação</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var aluno in Model)
+                {
+                    <tr data-aluno-id="@aluno.Id">
+                        <td>@aluno.Id</td>
+                        <td><span class="view-mode" data-name="Nome">@aluno.Nome</span><input type="text" class="edit-mode form-control" name="Nome" value="@aluno.Nome" style="display:none;" /></td>
+                        <td><span class="view-mode" data-name="Turma">@aluno.Turma</span><input type="text" class="edit-mode form-control" name="Turma" value="@aluno.Turma" style="display:none;" /></td>
+                        <td><span class="view-mode" data-name="Nota">@aluno.Nota</span><input type="number" step="0.1" class="edit-mode form-control" name="Nota" value="@aluno.Nota" style="display:none;" /></td>
+                        <td><span class="view-mode" data-name="Observacao">@aluno.Observacao</span><input type="text" class="edit-mode form-control" name="Observacao" value="@aluno.Observacao" style="display:none;" /></td>
+                        <td>
+                            <button class="btn-edit view-mode">Editar</button>
+                            <button class="btn-delete view-mode">Excluir</button>
+                            <button class="btn-save edit-mode" data-aluno-id="@aluno.Id" style="display:none;">Salvar</button>
+                            <button class="btn-cancel edit-mode" style="display:none;">Cancelar</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Função auxiliar para obter o token de verificação de requisição (CSRF)
+        function getRequestVerificationToken() {
+            return document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+        }
+
+        // Modo de Edição
+        document.querySelectorAll('.btn-edit').forEach(button => {
+            button.addEventListener('click', function () {
+                const row = this.closest('tr');
+                row.querySelectorAll('.view-mode').forEach(el => el.style.display = 'none');
+                row.querySelectorAll('.edit-mode').forEach(el => el.style.display = '');
+            });
+        });
+
+        // Cancelar Edição
+        document.querySelectorAll('.btn-cancel').forEach(button => {
+            button.addEventListener('click', function () {
+                const row = this.closest('tr');
+                row.querySelectorAll('.view-mode').forEach(el => el.style.display = '');
+                row.querySelectorAll('.edit-mode').forEach(el => el.style.display = 'none');
+                // Opcional: restaurar valores originais dos inputs de edição
+                row.querySelectorAll('.edit-mode.form-control').forEach(input => {
+                    const originalSpan = row.querySelector(`span.view-mode[data-name="${input.name}"]`);
+                    if (originalSpan) {
+                        input.value = originalSpan.textContent;
+                    }
+                });
+            });
+        });
+
+        // Salvar Edição
+        document.querySelectorAll('.btn-save').forEach(button => {
+            button.addEventListener('click', function () {
+                const row = this.closest('tr');
+                const alunoId = this.dataset.alunoId;
+
+                const nome = row.querySelector('input[name="Nome"]').value;
+                const turma = row.querySelector('input[name="Turma"]').value;
+                const nota = parseFloat(row.querySelector('input[name="Nota"]').value);
+                const observacao = row.querySelector('input[name="Observacao"]').value;
+
+                fetch('/Docente/Editar', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'RequestVerificationToken': getRequestVerificationToken()
+                    },
+                    body: `id=${alunoId}&nome=${encodeURIComponent(nome)}&turma=${encodeURIComponent(turma)}&nota=${nota}&observacao=${encodeURIComponent(observacao)}`
+                })
+                .then(response => {
+                    if (response.ok) {
+                        // Atualiza os spans na view-mode e volta ao modo de visualização
+                        row.querySelector('span.view-mode[data-name="Nome"]').textContent = nome;
+                        row.querySelector('span.view-mode[data-name="Turma"]').textContent = turma;
+                        row.querySelector('span.view-mode[data-name="Nota"]').textContent = nota;
+                        row.querySelector('span.view-mode[data-name="Observacao"]').textContent = observacao;
+
+                        row.querySelectorAll('.view-mode').forEach(el => el.style.display = '');
+                        row.querySelectorAll('.edit-mode').forEach(el => el.style.display = 'none');
+                        alert('Aluno atualizado com sucesso!');
+                        // Recarrega a página para garantir que os dados filtrados sejam mantidos, se houver filtro
+                        // window.location.reload(); // Comentei para evitar recarga se preferir update em tela
+                    } else {
+                        alert('Erro ao salvar as alterações.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Erro:', error);
+                    alert('Ocorreu um erro ao tentar salvar.');
+                });
+            });
+        });
+
+        // Excluir Aluno
+        document.querySelectorAll('.btn-delete').forEach(button => {
+            button.addEventListener('click', function () {
+                const row = this.closest('tr');
+                const alunoId = row.dataset.alunoId; // Pega o ID do atributo data-aluno-id da <tr>
+
+                if (confirm('Tem certeza que deseja excluir este aluno?')) {
+                    fetch('/Docente/Excluir', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'RequestVerificationToken': getRequestVerificationToken()
+                        },
+                        body: `id=${alunoId}`
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            row.remove(); // Remove a linha da tabela se a exclusão for bem-sucedida
+                            alert('Aluno excluído com sucesso!');
+                        } else {
+                            alert('Erro ao excluir o aluno.');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Erro:', error);
+                        alert('Ocorreu um erro ao tentar excluir.');
+                    });
+                }
+            });
+        });
+    </script>
+}

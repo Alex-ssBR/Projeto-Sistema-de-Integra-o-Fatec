@@ -1,0 +1,26 @@
+﻿@model sistemaIntegrado.Models.Aluno.Aluno
+
+@{
+    ViewData["Title"] = "Painel do Aluno/Responsável";
+}
+
+<div class="aluno-container">
+    <div class="aluno-header">
+        <h2>Painel de Acompanhamento do Aluno</h2>
+        <a href="/Login/Logout" class="btn-logout">Sair</a>
+    </div>
+
+    <div class="aluno-info-card">
+        <h3>Informações do Aluno</h3>
+        <p><strong>Nome:</strong> @Model.Nome</p>
+        <p><strong>RA:</strong> @Model.RA</p>
+        <p><strong>CPF:</strong> @Model.CPF</p> @* Adicionado CPF *@@* Adicionado CPF *@
+        <p><strong>Turma:</strong> @Model.Turma</p>
+        <p><strong>Nota:</strong> @Model.Nota</p>
+        <p><strong>Observação:</strong> @Model.Observacao</p>
+    </div>
+
+    <div class="info-message">
+        <p>Aqui você pode acompanhar o desempenho e as informações do aluno.</p>
+    </div>
+</div>

@@ -1,0 +1,9 @@
+C:\Users\Pichau\Downloads\sistemaIntegrado\sistemaIntegrado\obj\Release\net8.0\sistemaIntegrado.csproj.AssemblyReference.cache
+C:\Users\Pichau\Downloads\sistemaIntegrado\sistemaIntegrado\obj\Release\net8.0\rpswa.dswa.cache.json
+C:\Users\Pichau\Downloads\sistemaIntegrado\sistemaIntegrado\obj\Release\net8.0\sistemaIntegrado.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Pichau\Downloads\sistemaIntegrado\sistemaIntegrado\obj\Release\net8.0\sistemaIntegrado.AssemblyInfoInputs.cache
+C:\Users\Pichau\Downloads\sistemaIntegrado\sistemaIntegrado\obj\Release\net8.0\sistemaIntegrado.AssemblyInfo.cs
+C:\Users\Pichau\Downloads\sistemaIntegrado\sistemaIntegrado\obj\Release\net8.0\sistemaIntegrado.csproj.CoreCompileInputs.cache
+C:\Users\Pichau\Downloads\sistemaIntegrado\sistemaIntegrado\obj\Release\net8.0\sistemaIntegrado.MvcApplicationPartsAssemblyInfo.cache
+C:\Users\Pichau\Downloads\sistemaIntegrado\sistemaIntegrado\obj\Release\net8.0\sistemaIntegrado.RazorAssemblyInfo.cache
+C:\Users\Pichau\Downloads\sistemaIntegrado\sistemaIntegrado\obj\Release\net8.0\sistemaIntegrado.RazorAssemblyInfo.cs
